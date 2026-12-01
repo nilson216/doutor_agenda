@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import dayjs from "dayjs";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -127,6 +128,7 @@ const UpsertDoctorForm = ({
       id: doctor?.id,
       availableFromWeekDay: parseInt(values.availableFromWeekDay),
       availableToWeekDay: parseInt(values.availableToWeekDay),
+      utcOffsetInMinutes: dayjs().utcOffset(),
       // 19.99 * 100 dá 1998.9999999999998, que a coluna inteira rejeita.
       appointmentPriceInCents: Math.round(values.appointmentPrice * 100),
     });

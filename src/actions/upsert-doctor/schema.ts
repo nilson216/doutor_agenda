@@ -20,6 +20,8 @@ export const upsertDoctorSchema = z
     availableToTime: z.string().min(1, {
       message: "Hora de término é obrigatória.",
     }),
+    // Diferença do fuso do navegador para o UTC, em minutos (Brasília: -180).
+    utcOffsetInMinutes: z.number().int(),
   })
   .refine(
     (data) => {
