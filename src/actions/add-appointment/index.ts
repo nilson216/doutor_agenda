@@ -1,10 +1,11 @@
 "use server";
 
 import dayjs from "dayjs";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
-import { appointmentsTable } from "@/db/schema";
+import { appointmentsTable, patientsTable } from "@/db/schema";
 import { protectedWithClinicActionClient } from "@/lib/next-safe-action";
 
 import { getAvailableTimes } from "../get-available-times";
@@ -13,6 +14,15 @@ import { addAppointmentSchema } from "./schema";
 export const addAppointment = protectedWithClinicActionClient
   .schema(addAppointmentSchema)
   .action(async ({ parsedInput, ctx }) => {
+    const patient = await db.query.patientsTable.findFirst({
+      where: eq(patientsTable.id, parsedInput.patientId),
+    });
+    if (!patient) {
+      throw new Error("Paciente não encontrado");
+    }
+    if (patient.clinicId !== ctx.user.clinic.id) {
+      throw new Error("Paciente não encontrado");
+    }
     const availableTimes = await getAvailableTimes({
       doctorId: parsedInput.doctorId,
       date: dayjs(parsedInput.date).format("YYYY-MM-DD"),

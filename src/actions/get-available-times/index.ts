@@ -21,11 +21,14 @@ export const getAvailableTimes = protectedWithClinicActionClient
       date: z.string().date(), // YYYY-MM-DD,
     }),
   )
-  .action(async ({ parsedInput }) => {
+  .action(async ({ parsedInput, ctx }) => {
     const doctor = await db.query.doctorsTable.findFirst({
       where: eq(doctorsTable.id, parsedInput.doctorId),
     });
     if (!doctor) {
+      throw new Error("Médico não encontrado");
+    }
+    if (doctor.clinicId !== ctx.user.clinic.id) {
       throw new Error("Médico não encontrado");
     }
     const selectedDayOfWeek = dayjs(parsedInput.date).day();
