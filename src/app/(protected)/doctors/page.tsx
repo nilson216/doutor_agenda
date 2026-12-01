@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import {
   PageActions,
@@ -22,8 +23,16 @@ const DoctorsPage = async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+  // Sem essas checagens, sessão expirada ou usuário sem clínica quebram a
+  // página (erro 500) antes do redirecionamento do WithAuthentication.
+  if (!session?.user) {
+    redirect("/authentication");
+  }
+  if (!session.user.clinic) {
+    redirect("/clinic-form");
+  }
   const doctors = await db.query.doctorsTable.findMany({
-    where: eq(doctorsTable.clinicId, session!.user.clinic!.id),
+    where: eq(doctorsTable.clinicId, session.user.clinic.id),
   });
   return (
     <WithAuthentication mustHaveClinic /* mustHavePlan */>

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -23,15 +24,23 @@ const AppointmentsPage = async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+  // Sem essas checagens, sessão expirada ou usuário sem clínica quebram a
+  // página (erro 500) antes do redirecionamento do WithAuthentication.
+  if (!session?.user) {
+    redirect("/authentication");
+  }
+  if (!session.user.clinic) {
+    redirect("/clinic-form");
+  }
   const [patients, doctors, appointments] = await Promise.all([
     db.query.patientsTable.findMany({
-      where: eq(patientsTable.clinicId, session!.user.clinic!.id),
+      where: eq(patientsTable.clinicId, session.user.clinic.id),
     }),
     db.query.doctorsTable.findMany({
-      where: eq(doctorsTable.clinicId, session!.user.clinic!.id),
+      where: eq(doctorsTable.clinicId, session.user.clinic.id),
     }),
     db.query.appointmentsTable.findMany({
-      where: eq(appointmentsTable.clinicId, session!.user.clinic!.id),
+      where: eq(appointmentsTable.clinicId, session.user.clinic.id),
       with: {
         patient: true,
         doctor: true,

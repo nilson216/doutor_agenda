@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import {
   PageContainer,
@@ -17,6 +18,11 @@ const SubscriptionPage = async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+  // Sem essa checagem, uma sessão expirada quebra a página (erro 500) antes
+  // do redirecionamento do WithAuthentication.
+  if (!session?.user) {
+    redirect("/authentication");
+  }
 
   return (
     <WithAuthentication mustHaveClinic>
@@ -30,8 +36,8 @@ const SubscriptionPage = async () => {
         <PageContent>
           <SubscriptionPlan
             className="w-[350px]"
-            active={session!.user.plan === "essential"}
-            userEmail={session!.user.email}
+            active={session.user.plan === "essential"}
+            userEmail={session.user.email}
           />
         </PageContent>
       </PageContainer>
