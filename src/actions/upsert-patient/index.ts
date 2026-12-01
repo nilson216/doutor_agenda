@@ -1,5 +1,6 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
@@ -23,6 +24,8 @@ export const upsertPatient = protectedWithClinicActionClient
         set: {
           ...parsedInput,
         },
+        // Sem isso, um id de outra clínica sobrescreveria o paciente dela.
+        setWhere: eq(patientsTable.clinicId, ctx.user.clinic.id),
       });
     revalidatePath("/patients");
   });

@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
@@ -45,6 +46,8 @@ export const upsertDoctor = protectedWithClinicActionClient
           availableFromTime: availableFromTimeUTC.format("HH:mm:ss"),
           availableToTime: availableToTimeUTC.format("HH:mm:ss"),
         },
+        // Sem isso, um id de outra clínica sobrescreveria o médico dela.
+        setWhere: eq(doctorsTable.clinicId, ctx.user.clinic.id),
       });
     revalidatePath("/doctors");
   });
