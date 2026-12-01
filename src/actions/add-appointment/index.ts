@@ -1,6 +1,7 @@
 "use server";
 
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -10,6 +11,8 @@ import { protectedWithClinicActionClient } from "@/lib/next-safe-action";
 
 import { getAvailableTimes } from "../get-available-times";
 import { addAppointmentSchema } from "./schema";
+
+dayjs.extend(utc);
 
 export const addAppointment = protectedWithClinicActionClient
   .schema(addAppointmentSchema)
@@ -23,9 +26,16 @@ export const addAppointment = protectedWithClinicActionClient
     if (patient.clinicId !== ctx.user.clinic.id) {
       throw new Error("Paciente não encontrado");
     }
+    // parsedInput.date é a meia-noite do dia escolhido no fuso do usuário. O
+    // servidor roda em UTC na Vercel, então o dia e o horário são montados
+    // nesse fuso, não no do servidor.
+    const appointmentDate = dayjs(parsedInput.date).utcOffset(
+      parsedInput.utcOffsetInMinutes,
+    );
     const availableTimes = await getAvailableTimes({
       doctorId: parsedInput.doctorId,
-      date: dayjs(parsedInput.date).format("YYYY-MM-DD"),
+      date: appointmentDate.format("YYYY-MM-DD"),
+      utcOffsetInMinutes: parsedInput.utcOffsetInMinutes,
     });
     if (!availableTimes?.data) {
       throw new Error("No available times");
@@ -36,7 +46,7 @@ export const addAppointment = protectedWithClinicActionClient
     if (!isTimeAvailable) {
       throw new Error("Time not available");
     }
-    const appointmentDateTime = dayjs(parsedInput.date)
+    const appointmentDateTime = appointmentDate
       .set("hour", parseInt(parsedInput.time.split(":")[0]))
       .set("minute", parseInt(parsedInput.time.split(":")[1]))
       .toDate();

@@ -16,4 +16,6 @@ export const addAppointmentSchema = z.object({
   appointmentPriceInCents: z.number().min(1, {
     message: "Valor da consulta é obrigatório.",
   }),
+  // Diferença do fuso do navegador para o UTC, em minutos (Brasília: -180).
+  utcOffsetInMinutes: z.number().int(),
 });

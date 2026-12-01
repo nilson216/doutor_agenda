@@ -101,6 +101,7 @@ const AddAppointmentForm = ({
       getAvailableTimes({
         date: dayjs(selectedDate).format("YYYY-MM-DD"),
         doctorId: selectedDoctorId,
+        utcOffsetInMinutes: dayjs(selectedDate).utcOffset(),
       }),
     enabled: !!selectedDate && !!selectedDoctorId,
   });
@@ -147,6 +148,7 @@ const AddAppointmentForm = ({
       ...values,
       // 19.99 * 100 dá 1998.9999999999998, que a coluna inteira rejeita.
       appointmentPriceInCents: Math.round(values.appointmentPrice * 100),
+      utcOffsetInMinutes: dayjs(values.date).utcOffset(),
     });
   };
 

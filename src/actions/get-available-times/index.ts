@@ -19,6 +19,8 @@ export const getAvailableTimes = protectedWithClinicActionClient
     z.object({
       doctorId: z.string(),
       date: z.string().date(), // YYYY-MM-DD,
+      // Diferença do fuso do navegador para o UTC, em minutos (Brasília: -180).
+      utcOffsetInMinutes: z.number().int(),
     }),
   )
   .action(async ({ parsedInput, ctx }) => {
@@ -41,11 +43,16 @@ export const getAvailableTimes = protectedWithClinicActionClient
     const appointments = await db.query.appointmentsTable.findMany({
       where: eq(appointmentsTable.doctorId, parsedInput.doctorId),
     });
+    // Datas e horários são calculados no fuso do usuário: o servidor roda em
+    // UTC na Vercel e, sem isso, os horários saem deslocados.
     const appointmentsOnSelectedDate = appointments
-      .filter((appointment) => {
-        return dayjs(appointment.date).isSame(parsedInput.date, "day");
+      .map((appointment) =>
+        dayjs(appointment.date).utcOffset(parsedInput.utcOffsetInMinutes),
+      )
+      .filter((appointmentDate) => {
+        return appointmentDate.format("YYYY-MM-DD") === parsedInput.date;
       })
-      .map((appointment) => dayjs(appointment.date).format("HH:mm:ss"));
+      .map((appointmentDate) => appointmentDate.format("HH:mm:ss"));
     const timeSlots = generateTimeSlots();
 
     const doctorAvailableFrom = dayjs()
@@ -53,13 +60,13 @@ export const getAvailableTimes = protectedWithClinicActionClient
       .set("hour", Number(doctor.availableFromTime.split(":")[0]))
       .set("minute", Number(doctor.availableFromTime.split(":")[1]))
       .set("second", 0)
-      .local();
+      .utcOffset(parsedInput.utcOffsetInMinutes);
     const doctorAvailableTo = dayjs()
       .utc()
       .set("hour", Number(doctor.availableToTime.split(":")[0]))
       .set("minute", Number(doctor.availableToTime.split(":")[1]))
       .set("second", 0)
-      .local();
+      .utcOffset(parsedInput.utcOffsetInMinutes);
     const doctorTimeSlots = timeSlots.filter((time) => {
       const date = dayjs()
         .utc()
