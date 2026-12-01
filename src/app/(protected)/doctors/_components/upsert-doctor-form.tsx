@@ -127,7 +127,8 @@ const UpsertDoctorForm = ({
       id: doctor?.id,
       availableFromWeekDay: parseInt(values.availableFromWeekDay),
       availableToWeekDay: parseInt(values.availableToWeekDay),
-      appointmentPriceInCents: values.appointmentPrice * 100,
+      // 19.99 * 100 dá 1998.9999999999998, que a coluna inteira rejeita.
+      appointmentPriceInCents: Math.round(values.appointmentPrice * 100),
     });
   };
 

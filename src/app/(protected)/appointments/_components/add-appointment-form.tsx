@@ -145,7 +145,8 @@ const AddAppointmentForm = ({
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     createAppointmentAction.execute({
       ...values,
-      appointmentPriceInCents: values.appointmentPrice * 100,
+      // 19.99 * 100 dá 1998.9999999999998, que a coluna inteira rejeita.
+      appointmentPriceInCents: Math.round(values.appointmentPrice * 100),
     });
   };
 
