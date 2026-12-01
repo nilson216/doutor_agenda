@@ -21,6 +21,8 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    // Arquivos estáticos (ícone, logo, imagens) ficam fora do middleware:
+    // sem isso, visitantes sem sessão recebem redirect no lugar do arquivo.
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
