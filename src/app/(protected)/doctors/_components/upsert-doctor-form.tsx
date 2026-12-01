@@ -64,7 +64,7 @@ const formSchema = z
     },
     {
       message:
-        "O horário de início não pode ser anterior ao horário de término.",
+        "O horário de início deve ser anterior ao horário de término.",
       path: ["availableToTime"],
     },
   );
