@@ -34,9 +34,14 @@ export const getAvailableTimes = protectedWithClinicActionClient
       throw new Error("Médico não encontrado");
     }
     const selectedDayOfWeek = dayjs(parsedInput.date).day();
+    // Quando o intervalo vira a semana (ex.: segunda a domingo, 1 a 0), o dia
+    // precisa estar em uma das duas pontas.
     const doctorIsAvailable =
-      selectedDayOfWeek >= doctor.availableFromWeekDay &&
-      selectedDayOfWeek <= doctor.availableToWeekDay;
+      doctor.availableFromWeekDay <= doctor.availableToWeekDay
+        ? selectedDayOfWeek >= doctor.availableFromWeekDay &&
+          selectedDayOfWeek <= doctor.availableToWeekDay
+        : selectedDayOfWeek >= doctor.availableFromWeekDay ||
+          selectedDayOfWeek <= doctor.availableToWeekDay;
     if (!doctorIsAvailable) {
       return [];
     }

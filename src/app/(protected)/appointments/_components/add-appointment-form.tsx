@@ -159,6 +159,16 @@ const AddAppointmentForm = ({
     );
     if (!selectedDoctor) return false;
     const dayOfWeek = date.getDay();
+    // Quando o intervalo vira a semana (ex.: segunda a domingo, 1 a 0), o dia
+    // precisa estar em uma das duas pontas.
+    if (
+      selectedDoctor.availableFromWeekDay > selectedDoctor.availableToWeekDay
+    ) {
+      return (
+        dayOfWeek >= selectedDoctor.availableFromWeekDay ||
+        dayOfWeek <= selectedDoctor.availableToWeekDay
+      );
+    }
     return (
       dayOfWeek >= selectedDoctor?.availableFromWeekDay &&
       dayOfWeek <= selectedDoctor?.availableToWeekDay
