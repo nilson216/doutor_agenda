@@ -56,7 +56,7 @@ export function SubscriptionPlan({
 
   const handleManagePlanClick = () => {
     router.push(
-      `${process.env.NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL_URL}?prefilled_email=${userEmail}`,
+      `${process.env.NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL_URL}?prefilled_email=${encodeURIComponent(userEmail)}`,
     );
   };
 
