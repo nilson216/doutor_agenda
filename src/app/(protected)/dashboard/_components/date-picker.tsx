@@ -1,9 +1,9 @@
 "use client";
 
-import { addMonths, format } from "date-fns";
+import { addMonths, format, isValid, parse } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
-import { parseAsIsoDate, useQueryState } from "nuqs";
+import { createParser, useQueryState } from "nuqs";
 import * as React from "react";
 import { DateRange } from "react-day-picker";
 
@@ -16,16 +16,27 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
+// O parseAsIsoDate do nuqs lê "YYYY-MM-DD" como meia-noite em UTC, o que no
+// Brasil (UTC-3) faz o seletor mostrar o dia anterior ao que está na URL.
+const parseAsLocalDate = createParser({
+  parse: (value) => {
+    const date = parse(value, "yyyy-MM-dd", new Date());
+    return isValid(date) ? date : null;
+  },
+  serialize: (date: Date) => format(date, "yyyy-MM-dd"),
+  eq: (a, b) => a.getTime() === b.getTime(),
+});
+
 export function DatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [from, setFrom] = useQueryState(
     "from",
-    parseAsIsoDate.withDefault(new Date()),
+    parseAsLocalDate.withDefault(new Date()),
   );
   const [to, setTo] = useQueryState(
     "to",
-    parseAsIsoDate.withDefault(addMonths(new Date(), 1)),
+    parseAsLocalDate.withDefault(addMonths(new Date(), 1)),
   );
   const handleDateSelect = (dateRange: DateRange | undefined) => {
     if (dateRange?.from) {
