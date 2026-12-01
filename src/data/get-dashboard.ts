@@ -17,6 +17,9 @@ interface Params {
 }
 
 export const getDashboard = async ({ from, to, session }: Params) => {
+  // O período escolhido inclui o dia final inteiro.
+  const fromDate = dayjs(from).startOf("day").toDate();
+  const toDate = dayjs(to).endOf("day").toDate();
   const chartStartDate = dayjs().subtract(10, "days").startOf("day").toDate();
   const chartEndDate = dayjs().add(10, "days").endOf("day").toDate();
   const [
@@ -37,8 +40,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, fromDate),
+          lte(appointmentsTable.date, toDate),
         ),
       ),
     db
@@ -49,8 +52,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, fromDate),
+          lte(appointmentsTable.date, toDate),
         ),
       ),
     db
@@ -78,8 +81,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
         appointmentsTable,
         and(
           eq(appointmentsTable.doctorId, doctorsTable.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, fromDate),
+          lte(appointmentsTable.date, toDate),
         ),
       )
       .where(eq(doctorsTable.clinicId, session.user.clinic.id))
@@ -96,8 +99,8 @@ export const getDashboard = async ({ from, to, session }: Params) => {
       .where(
         and(
           eq(appointmentsTable.clinicId, session.user.clinic.id),
-          gte(appointmentsTable.date, new Date(from)),
-          lte(appointmentsTable.date, new Date(to)),
+          gte(appointmentsTable.date, fromDate),
+          lte(appointmentsTable.date, toDate),
         ),
       )
       .groupBy(doctorsTable.specialty)
