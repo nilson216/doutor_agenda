@@ -9,19 +9,21 @@ dayjs.extend(utc);
 dayjs.locale("pt-br");
 
 export const getAvailability = (doctor: typeof doctorsTable.$inferSelect) => {
+  // O dia da semana é aplicado depois de converter para o horário local:
+  // antes, 22:00 de sexta em Brasília (01:00 UTC) aparecia como quinta.
   const from = dayjs()
     .utc()
-    .day(doctor.availableFromWeekDay)
     .set("hour", Number(doctor.availableFromTime.split(":")[0]))
     .set("minute", Number(doctor.availableFromTime.split(":")[1]))
     .set("second", Number(doctor.availableFromTime.split(":")[2] || 0))
-    .local();
+    .local()
+    .day(doctor.availableFromWeekDay);
   const to = dayjs()
     .utc()
-    .day(doctor.availableToWeekDay)
     .set("hour", Number(doctor.availableToTime.split(":")[0]))
     .set("minute", Number(doctor.availableToTime.split(":")[1]))
     .set("second", Number(doctor.availableToTime.split(":")[2] || 0))
-    .local();
+    .local()
+    .day(doctor.availableToWeekDay);
   return { from, to };
 };
